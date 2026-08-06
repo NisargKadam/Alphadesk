@@ -4,6 +4,8 @@ The SSE event vocabulary grows one session at a time (see README,
 "Streaming protocol"). S01: token/done/error · S02: + node/interrupt.
 """
 
+import os
+
 from dotenv import load_dotenv
 
 load_dotenv()  # backend/.env — secrets stay out of code and out of git
@@ -21,9 +23,13 @@ app = FastAPI(title="AlphaDesk")
 
 # The Vite dev server is a different origin, so the browser preflights our
 # POST; without these headers the stream never starts.
+allowed_origins = ["http://localhost:5173"]
+if frontend_origin := os.getenv("FRONTEND_ORIGIN"):
+    allowed_origins.append(frontend_origin.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     # Vite increments the port when 5173 is already occupied. Keep local
     # development working on that fallback port (and when opened via
     # 127.0.0.1) without allowing non-local origins.
